@@ -1,0 +1,748 @@
+{
+ "info": {
+  "name": "TP4 FindIt - Tests",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "variable": [
+  {
+   "key": "base",
+   "value": "http://localhost:8081/api/v1"
+  }
+ ],
+ "item": [
+  {
+   "name": "01 - Statistiques initiales",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{base}}/stats"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('Statut 200', () => pm.response.to.have.status(200));",
+       "pm.collectionVariables.set('recovered', pm.response.json().recovered);",
+       "pm.collectionVariables.set('pending', pm.response.json().pending);"
+      ]
+     }
+    },
+    {
+     "listen": "prerequest",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "const d = new Date(Date.now() - 86400000);",
+       "pm.collectionVariables.set('date', d.toISOString().slice(0, 10));",
+       "pm.collectionVariables.set('place', 'Test-' + Date.now());"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "02 - POST objet perdu",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base}}/items",
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"type\": \"LOST\",\n  \"title\": \"Black leather wallet\",\n  \"category\": \"Accessories\",\n  \"color\": \"Black\",\n  \"location\": \"{{place}}\",\n  \"description\": \"Black leather wallet with student card inside\",\n  \"date\": \"{{date}}\",\n  \"contact\": \"test@example.com\"\n}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('Statut 200', () => pm.response.to.have.status(200));",
+       "pm.collectionVariables.set('a', pm.response.json().id);",
+       "pm.test('Statut OPEN', () => pm.expect(pm.response.json().status).to.eql('OPEN'));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "03 - POST objet trouvé",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base}}/items",
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"type\": \"FOUND\",\n  \"title\": \"Leather wallet\",\n  \"category\": \"Accessories\",\n  \"color\": \"Black\",\n  \"location\": \"{{place}}\",\n  \"description\": \"Found a wallet containing a student card\",\n  \"date\": \"{{date}}\",\n  \"contact\": \"test@example.com\"\n}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('Statut 200', () => pm.response.to.have.status(200));",
+       "pm.collectionVariables.set('b', pm.response.json().id);",
+       "pm.test('Statut OPEN', () => pm.expect(pm.response.json().status).to.eql('OPEN'));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "04 - POST correspondance partielle",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base}}/items",
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"type\": \"FOUND\",\n  \"title\": \"Brown purse\",\n  \"category\": \"Accessories\",\n  \"color\": \"Brown\",\n  \"location\": \"{{place}}\",\n  \"description\": \"Small purse on a seat\",\n  \"date\": \"{{date}}\",\n  \"contact\": \"test@example.com\"\n}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('Statut 200', () => pm.response.to.have.status(200));",
+       "pm.collectionVariables.set('c', pm.response.json().id);",
+       "pm.test('Statut OPEN', () => pm.expect(pm.response.json().status).to.eql('OPEN'));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "05 - POST correspondance faible",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base}}/items",
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"type\": \"FOUND\",\n  \"title\": \"Red umbrella\",\n  \"category\": \"Accessories\",\n  \"color\": \"Red\",\n  \"location\": \"{{place}}-other\",\n  \"description\": \"Folding umbrella\",\n  \"date\": \"{{date}}\",\n  \"contact\": \"test@example.com\"\n}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('Statut 200', () => pm.response.to.have.status(200));",
+       "pm.collectionVariables.set('d', pm.response.json().id);",
+       "pm.test('Statut OPEN', () => pm.expect(pm.response.json().status).to.eql('OPEN'));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "06 - GET tous les objets",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{base}}/items"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('Statut 200', () => pm.response.to.have.status(200));",
+       "pm.test('Liste non vide', () => pm.expect(pm.response.json().length).to.be.at.least(4));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "07 - GET objet par id",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{base}}/items/{{a}}"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('Statut 200', () => pm.response.to.have.status(200));",
+       "pm.test('Bon objet', () => pm.expect(pm.response.json().title).to.eql('Black leather wallet'));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "08 - PUT modifier un objet",
+   "request": {
+    "method": "PUT",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base}}/items/{{d}}",
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"type\": \"FOUND\",\n  \"title\": \"Red umbrella\",\n  \"category\": \"Accessories\",\n  \"color\": \"Blue\",\n  \"location\": \"{{place}}-other\",\n  \"description\": \"Folding umbrella\",\n  \"date\": \"{{date}}\",\n  \"contact\": \"test@example.com\"\n}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('Statut 200', () => pm.response.to.have.status(200));",
+       "pm.test('Couleur modifiée', () => pm.expect(pm.response.json().color).to.eql('Blue'));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "09 - GET correspondances",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{base}}/matches"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('Statut 200', () => pm.response.to.have.status(200));",
+       "const id = k => Number(pm.collectionVariables.get(k));",
+       "const mine = pm.response.json().filter(m => m.lost.id === id('a'));",
+       "const score = k => (mine.find(m => m.found.id === id(k)) || {}).score;",
+       "pm.test('Score complet = 100', () => pm.expect(score('b')).to.eql(100));",
+       "pm.test('Score partiel = 60', () => pm.expect(score('c')).to.eql(60));",
+       "pm.test('Score sous 40 masqué', () => pm.expect(score('d')).to.be.undefined);"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "10 - POST première réclamation",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base}}/items/{{b}}/claims",
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"name\": \"Ines\",\n  \"email\": \"ines.test@example.com\",\n  \"proof\": \"My student card is inside the wallet\"\n}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('Statut 200', () => pm.response.to.have.status(200));",
+       "pm.collectionVariables.set('claim', pm.response.json().id);",
+       "pm.test('PENDING', () => pm.expect(pm.response.json().status).to.eql('PENDING'));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "11 - POST deuxième réclamation",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base}}/items/{{b}}/claims",
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"name\": \"Sami\",\n  \"email\": \"sami.test@example.com\",\n  \"proof\": \"My student card is inside the wallet\"\n}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('Statut 200', () => pm.response.to.have.status(200));",
+       "pm.collectionVariables.set('claim2', pm.response.json().id);",
+       "pm.test('PENDING', () => pm.expect(pm.response.json().status).to.eql('PENDING'));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "12 - Erreur 409 réclamation en double",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base}}/items/{{b}}/claims",
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"name\": \"Ines\",\n  \"email\": \"ines.test@example.com\",\n  \"proof\": \"My student card is inside the wallet\"\n}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('Statut 409', () => pm.response.to.have.status(409));",
+       ""
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "13 - Erreur 409 réclamer un objet perdu",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base}}/items/{{a}}/claims",
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"name\": \"Ines\",\n  \"email\": \"ines.test@example.com\",\n  \"proof\": \"My student card is inside the wallet\"\n}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('Statut 409', () => pm.response.to.have.status(409));",
+       ""
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "14 - Erreur 400 preuve trop courte",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base}}/items/{{c}}/claims",
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"name\": \"Ines\",\n  \"email\": \"ines.test@example.com\",\n  \"proof\": \"short\"\n}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('Statut 400', () => pm.response.to.have.status(400));",
+       ""
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "15 - Erreur 409 changer le type",
+   "request": {
+    "method": "PUT",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base}}/items/{{b}}",
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"type\": \"LOST\",\n  \"title\": \"Leather wallet\",\n  \"category\": \"Accessories\",\n  \"color\": \"Black\",\n  \"location\": \"{{place}}\",\n  \"description\": \"Found a wallet containing a student card\",\n  \"date\": \"{{date}}\",\n  \"contact\": \"test@example.com\"\n}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('Statut 409', () => pm.response.to.have.status(409));",
+       ""
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "16 - Erreur 400 statut invalide",
+   "request": {
+    "method": "PUT",
+    "header": [],
+    "url": "{{base}}/claims/{{claim}}?status=MAYBE"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('Statut 400', () => pm.response.to.have.status(400));",
+       ""
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "17 - PUT approuver la réclamation",
+   "request": {
+    "method": "PUT",
+    "header": [],
+    "url": "{{base}}/claims/{{claim}}?status=APPROVED"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('Statut 200', () => pm.response.to.have.status(200));",
+       "pm.test('APPROVED', () => pm.expect(pm.response.json().status).to.eql('APPROVED'));",
+       "pm.test('Objet RETURNED', () => pm.expect(pm.response.json().item.status).to.eql('RETURNED'));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "18 - GET vérifier le rejet automatique",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{base}}/claims"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('Statut 200', () => pm.response.to.have.status(200));",
+       "const c = pm.response.json().find(x => x.id === Number(pm.collectionVariables.get('claim2')));",
+       "pm.test('REJECTED', () => pm.expect(c.status).to.eql('REJECTED'));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "19 - Erreur 409 réclamation déjà traitée",
+   "request": {
+    "method": "PUT",
+    "header": [],
+    "url": "{{base}}/claims/{{claim}}?status=APPROVED"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('Statut 409', () => pm.response.to.have.status(409));",
+       ""
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "20 - GET statistiques finales",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{base}}/stats"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('Statut 200', () => pm.response.to.have.status(200));",
+       "pm.test('Une récupération de plus', () => pm.expect(pm.response.json().recovered).to.eql(Number(pm.collectionVariables.get('recovered')) + 1));",
+       "pm.test('Attentes inchangées', () => pm.expect(pm.response.json().pending).to.eql(Number(pm.collectionVariables.get('pending'))));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "21 - Erreur 400 données invalides",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base}}/items",
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"type\": \"LOST\",\n  \"title\": \"\",\n  \"category\": \"Accessories\",\n  \"color\": \"Black\",\n  \"location\": \"{{place}}\",\n  \"description\": \"Test\",\n  \"date\": \"2099-01-01\",\n  \"contact\": \"abc\"\n}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('Statut 400', () => pm.response.to.have.status(400));",
+       "pm.test('Champs signalés', () => ['title','date','contact'].forEach(f => pm.expect(pm.response.json().message).to.include(f)));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "22 - Erreur 404 objet inconnu",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{base}}/items/999999"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('Statut 404', () => pm.response.to.have.status(404));",
+       ""
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "23 - DELETE supprimer un objet",
+   "request": {
+    "method": "DELETE",
+    "header": [],
+    "url": "{{base}}/items/{{d}}"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('Statut 200', () => pm.response.to.have.status(200));",
+       ""
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "24 - Erreur 404 après suppression",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{base}}/items/{{d}}"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('Statut 404', () => pm.response.to.have.status(404));",
+       ""
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "25 - Nettoyage A",
+   "request": {
+    "method": "DELETE",
+    "header": [],
+    "url": "{{base}}/items/{{a}}"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('Statut 200', () => pm.response.to.have.status(200));",
+       ""
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "26 - Nettoyage B",
+   "request": {
+    "method": "DELETE",
+    "header": [],
+    "url": "{{base}}/items/{{b}}"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('Statut 200', () => pm.response.to.have.status(200));",
+       ""
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "27 - Nettoyage C",
+   "request": {
+    "method": "DELETE",
+    "header": [],
+    "url": "{{base}}/items/{{c}}"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('Statut 200', () => pm.response.to.have.status(200));",
+       ""
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}
